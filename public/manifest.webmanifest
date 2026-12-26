@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "Founder Mode — Dallas",
+  "short_name": "Founder Mode",
+  "description": "A multiplayer startup game in pixel-art Dallas. Pitch your idea on the flight in, talk anyone into anything, hire, launch, raise and outrun the cops.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#122522",
+  "theme_color": "#122522",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

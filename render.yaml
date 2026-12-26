@@ -1,0 +1,14 @@
+# Render Blueprint: free Docker web service for Founder Mode.
+# Push this folder to GitHub, then in Render choose New > Blueprint and pick the repo.
+# The free service spins down after inactivity and wakes on the next visit.
+services:
+  - type: web
+    name: founder-mode
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 3000

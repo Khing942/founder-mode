@@ -1,0 +1,8 @@
+node_modules
+dist
+data
+tests
+*.log
+.freebuff
+.cloud-attachments
+freebuff-sites-build

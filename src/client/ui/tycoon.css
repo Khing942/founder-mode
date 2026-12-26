@@ -1,0 +1,382 @@
+/* The money game's panel (Tycoon.tsx): right edge, under the objective, over the city. */
+.ty {
+  position: absolute;
+  top: 84px;
+  right: 12px;
+  width: 340px;
+  max-height: calc(100vh - 290px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  color: var(--paper);
+  z-index: 6;
+}
+.ty .row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ty .grow {
+  flex: 1;
+  min-width: 0;
+}
+.ty-name {
+  font-family: var(--pixel);
+  font-size: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Big green money, GTA style: heavy dark outline so it reads over anything. */
+.ty-cash {
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  color: #7dff8a;
+  letter-spacing: 1px;
+  text-shadow:
+    -2px -2px 0 var(--line),
+    2px -2px 0 var(--line),
+    -2px 2px 0 var(--line),
+    2px 2px 0 var(--line),
+    0 4px 0 var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.ty-rate {
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--gold);
+}
+.ty-sub {
+  margin-top: -2px;
+}
+.ty-sale {
+  position: relative;
+  width: 100%;
+  font-size: 20px;
+  padding: 12px;
+  overflow: visible;
+}
+.ty-sale b {
+  font-family: var(--pixel);
+}
+.ty-pop {
+  position: absolute;
+  top: -4px;
+  pointer-events: none;
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 18px;
+  color: #7dff8a;
+  text-shadow: 0 2px 0 var(--line);
+  animation: ty-pop 0.9s ease-out forwards;
+}
+@keyframes ty-pop {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-46px);
+    opacity: 0;
+  }
+}
+.ty-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--ink3);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+.ty-step {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.ty-price {
+  flex-wrap: wrap;
+}
+.ty-price-now {
+  font-family: var(--pixel);
+  font-size: 20px;
+  min-width: 64px;
+  text-align: center;
+}
+.ty-price-in {
+  width: 64px;
+  padding: 4px 6px;
+}
+.ty-tabs {
+  flex-wrap: nowrap;
+}
+.ty-tabs .tab {
+  flex: 1;
+  padding: 5px 2px;
+  font-size: 13px;
+}
+.ty-body {
+  overflow-y: auto;
+  min-height: 80px;
+  mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
+}
+.ty-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+.ty-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  background: var(--ink3);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+.ty-row .col0 {
+  display: flex;
+  flex-direction: column;
+}
+.ty-row b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ty-row.owned {
+  opacity: 0.7;
+}
+.ty-row.locked {
+  opacity: 0.45;
+}
+.ty-eff {
+  color: #7dff8a;
+}
+.ty-meter {
+  height: 10px;
+  background: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ty-meter i {
+  display: block;
+  height: 100%;
+  background: var(--good);
+}
+/* Folded: just the money, top right. */
+.ty-mini {
+  position: absolute;
+  top: 84px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 8px 12px;
+  z-index: 6;
+  cursor: pointer;
+}
+.ty-mini .ty-cash {
+  font-size: 30px;
+}
+.ty-mini .ty-rate {
+  font-size: 15px;
+}
+.game.phone .ty {
+  top: auto;
+  bottom: 74px;
+  right: 6px;
+  left: 6px;
+  width: auto;
+  max-height: 58vh;
+}
+/* Under the minimap, clear of the thumb stick and the action buttons. */
+.game.phone .ty-mini {
+  top: 162px;
+  right: 6px;
+  padding: 6px 10px;
+}
+.game.phone .ty-mini .ty-cash {
+  font-size: 24px;
+}
+.game.phone .ty .ty-cash {
+  font-size: 30px;
+}
+/* Goal cards and toasts keep clear of the open panel. */
+.game.ty-open .reward,
+.game.ty-open .toasts {
+  right: 364px;
+}
+.game.phone.ty-open .reward {
+  right: 6px;
+  top: 120px;
+}
+.game.phone.ty-open .toasts {
+  right: 6px;
+  bottom: auto;
+  top: 200px;
+}
+.ty-gain {
+  color: #7dff8a;
+  font-weight: 700;
+}
+.ty-eff {
+  color: var(--info);
+}
+.ty-needs {
+  color: var(--muted);
+}
+.ty-meter.thin {
+  display: block;
+  height: 6px;
+  margin-top: 3px;
+  border-width: 1px;
+}
+.ty-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ty-group-title {
+  font-family: var(--pixel);
+  font-weight: 700;
+  color: var(--gold);
+  margin-top: 4px;
+}
+.ty-owned {
+  color: var(--muted);
+  padding: 2px 4px;
+}
+.ty-perks .chip {
+  font-size: 12px;
+  padding: 2px 7px;
+}
+.ty-earn {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+}
+.ty-earn b {
+  color: #7dff8a;
+}
+.ty-best {
+  box-shadow: inset 0 0 0 2px #7dff8a;
+}
+/* The current goal's control: a pulsing ring, not blocking anything. */
+.ty-spot {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border: 3px solid var(--gold);
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px #ff9a4d55;
+  animation: ty-spot 1.1s ease-in-out infinite;
+}
+@keyframes ty-spot {
+  50% {
+    box-shadow: 0 0 0 10px #ff9a4d22;
+    transform: scale(1.03);
+  }
+}
+/* Selling to the person you're talking to. */
+.sell-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff10;
+  box-shadow: inset 0 0 0 2px #7dff8a66;
+}
+.sell-card.won {
+  box-shadow: inset 0 0 0 2px #7dff8a;
+}
+.sell-card.won b {
+  color: #7dff8a;
+}
+.sell-card.lost {
+  box-shadow: inset 0 0 0 2px #ff8a7d88;
+}
+.sell-card .choice.ghost {
+  opacity: 0.75;
+}
+.ty-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+}
+.ty-stats b {
+  color: var(--text, #fff);
+}
+.ty-stats b.ty-gain,
+.ty-sellcard .ty-gain {
+  color: #7dff8a;
+}
+.ty-fresh {
+  color: #7dff8a;
+}
+.ty-fresh.warn {
+  color: var(--gold);
+}
+.ty-fresh.bad {
+  color: #ff8a7d;
+}
+.ty-spotrow {
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #ffffff14;
+}
+/* The website, in small: its own words and colour. */
+.ty-site-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px 10px;
+  border-radius: 8px;
+  background: #fff;
+  color: #111827;
+  text-decoration: none;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-shadow: none;
+}
+.ty-site-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+}
+.ty-site-nav i {
+  font-style: normal;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.ty-site-h {
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--accent);
+}
+.ty-site-sub {
+  font-size: 11px;
+  line-height: 1.3;
+  color: #4b5563;
+}
+.ty-site-feats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ty-site-feats span {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #f3f4f6;
+  color: #374151;
+}
