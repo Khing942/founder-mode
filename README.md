@@ -63,9 +63,9 @@ The `Dockerfile` builds the page and bundles the server. `render.yaml` defines t
 service (`founder-mode`, health check `/healthz`).
 
 1. Put this folder in a GitHub repository (the free Render plan uses Git deploys).
-2. Sign in at render.com, choose **New → Blueprint**, and pick that repository.
+2. Sign in at render.com, choose **New → Blueprint**, and pick that repository. Make sure the Render GitHub App has access to this repository; without it, Render cannot receive pushes and Auto-Deploy will not run.
 3. Apply the blueprint. Render builds the Dockerfile and gives you a public link such as
-   `https://founder-mode.onrender.com`.
+   `https://founder-mode.onrender.com`. The blueprint sets `autoDeployTrigger: commit`, so every push to `main` deploys automatically.
 4. Optional: rename the service in Render to change the `onrender.com` address, or add a custom
 domain.
 5. Optional: add `FREEBUFF_API_KEY` (or another model key above) as an environment secret.
