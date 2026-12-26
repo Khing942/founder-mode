@@ -17,6 +17,7 @@ import type { City } from '../worlds/sf/city'
 import { allStations } from '../worlds/sf/regions'
 import { ALL_LINES, type LineStop, stopTile, type TransitLine } from '../worlds/sf/transit'
 import { net } from './net'
+import { PACE } from './pace'
 import { setUi, toast } from './store'
 import { type Junction, RoadGraph } from './traffic'
 import { baseFor, facingFor, footprint } from './vehicle'
@@ -263,7 +264,7 @@ export class Transit {
           for (let k = 0; k < n; k++) {
             const key = `${b.line.id}|${dir}|${ri}|${k}`
             if (this.vehicles.some((x) => x.key === key) || this.ride?.b === b) continue
-            const s = (((t * b.line.speed * TILE * SCHEDULE + k * gap + phase * gap) % r.len) + r.len) % r.len
+            const s = (((t * b.line.speed * PACE * TILE * SCHEDULE + k * gap + phase * gap) % r.len) + r.len) % r.len
             const p = at(r, s, 0, 0)
             if (p.x < v.x - pad || p.x > v.x + v.w + pad || p.y < v.y - pad || p.y > v.y + v.h + pad) continue
             // Appear just out of sight (or anywhere when the view first fills).
@@ -291,7 +292,7 @@ export class Transit {
     for (const o of this.vehicles) if (overlaps(p.x, p.y, p.h, len, wid, o.x, o.y, o.heading ?? 0, o.len, o.wid, TILE)) return
     for (const o of this.host.others()) if (overlaps(p.x, p.y, p.h, len, wid, o.x, o.y, o.heading ?? o.h ?? 0, o.len, o.wid, TILE)) return
     const tv = makeActor(`tv|${key}`, '', this.look, p.x, p.y) as TransitVehicle
-    Object.assign(tv, { b, way: dir, run, s, v: b.line.speed * TILE * 0.5, dwell: 0, served: -1, fade: 0, leaving: false, len, wid, lane, kind, key, stuck: 0, sched, holding: null, why: '' })
+    Object.assign(tv, { b, way: dir, run, s, v: b.line.speed * PACE * TILE * 0.5, dwell: 0, served: -1, fade: 0, leaving: false, len, wid, lane, kind, key, stuck: 0, sched, holding: null, why: '' })
     tv.ride = kind
     tv.rideVariant = b.line.sign
     tv.ghost = true
@@ -305,7 +306,7 @@ export class Transit {
 
   private drive(tv: TransitVehicle, dt: number, now: number): void {
     const r = tv.b.dirs[tv.way][tv.run]!
-    const cruise = tv.b.line.speed * TILE
+    const cruise = tv.b.line.speed * PACE * TILE
     // Its timetable: running early it eases off and waits longer at stops, so vehicles on a line never bunch.
     const pace = cruise * SCHEDULE
     let early = 0
@@ -677,7 +678,7 @@ export class Transit {
     if (!rd) return
     const run = rd.b.dirs[rd.dir][rd.run]!
     const me = this.host.me
-    const cruise = rd.b.line.speed * TILE
+    const cruise = rd.b.line.speed * PACE * TILE
     const to = rd.to - rd.s
     let limit = Math.min(cruise, Math.sqrt(2 * 10 * TILE * Math.max(0, to)) + 0.5 * TILE)
     const [len, wid] = footprint(rd.kind)

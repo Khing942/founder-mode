@@ -22,6 +22,7 @@ import { streetExit } from '../worlds/sf/maps'
 import { objectKind } from '../worlds/sf/objects'
 import { busiest, busyness, chunkDoors, gatheringAt } from '../worlds/sf/people'
 import { type Anchor, anchorOf, anchors, BIKE_ROUTES, DOWNTOWN, JOG_ROUTES, regularOut, trucksOut } from '../worlds/sf/streetlife'
+import { PACE } from './pace'
 import { type Junction, RoadGraph } from './traffic'
 import { at, makeRun, nearestS, type Run } from './transit'
 
@@ -105,8 +106,8 @@ const PATHS_PER_FRAME = 3
 const MAIN_GREEN = 8000
 const SIDE_GREEN = 4000
 const CLEAR = 2500
-const JOG_SPEED = 5.4
-const BIKE_SPEED = 9.5
+const JOG_SPEED = 5.4 * PACE
+const BIKE_SPEED = 9.5 * PACE
 const JOG_STYLES = new Set(['path', 'pedestrian', 'bikeway', 'street', 'arterial', 'boulevard', 'alley'])
 const BIKE_STYLES = new Set(['street', 'arterial', 'boulevard', 'bikeway'])
 const CAR_STYLES = new Set(['street', 'arterial', 'boulevard', 'alley', 'highway', 'bridge'])
@@ -396,7 +397,7 @@ export class StreetLife {
       return
     }
     a.path = path
-    a.speed = 2.4 + L.h * 1.2
+    a.speed = (2.4 + L.h * 1.2) * PACE
     L.tx = e.x
     L.ty = e.y
     L.fx = best.door.x - e.x
@@ -433,7 +434,7 @@ export class StreetLife {
     const path = findPath(this.host.map, x0, y0, spot[0], spot[1], { maxNodes: 1600, passable: (x, y) => this.walkable(city, x, y) })
     if (!path?.length) return false
     a.path = path
-    a.speed = 2.4 + L.h * 1.2
+    a.speed = (2.4 + L.h * 1.2) * PACE
     L.tx = spot[0]
     L.ty = spot[1]
     L.fx = best.x - spot[0]
@@ -632,7 +633,7 @@ export class StreetLife {
         const path = findPath(this.host.map, Math.floor(a.x / TILE), Math.floor(a.y / TILE), tx, ty, { maxNodes: 400, passable: (x, y) => this.walkable(city, x, y) && city.ground.tileClass(x, y) !== TC.road })
         if (path?.length) {
           a.path = path
-          a.speed = 2.2
+          a.speed = 2.2 * PACE
         }
         L.wait = 2 + hash01(seed, 3) * 5
       }
@@ -646,7 +647,7 @@ export class StreetLife {
     const ddx = bx - d.x
     const ddy = by - d.y
     const dd = Math.hypot(ddx, ddy)
-    d.v = dd > 5 ? Math.min(dd * 4, 7 * TILE) : 0
+    d.v = dd > 5 ? Math.min(dd * 4, 7 * TILE * PACE) : 0
     if (dd > 0.5 && d.v) {
       const step = Math.min(dd, d.v * dt)
       d.x += (ddx / dd) * step
@@ -845,7 +846,7 @@ export class StreetLife {
       const dx = gx - r.x
       const dy = gy - r.y
       const d = Math.hypot(dx, dy)
-      const step = 2.2 * TILE * dt
+      const step = 2.2 * TILE * PACE * dt
       if (d <= step) {
         r.x = gx
         r.y = gy

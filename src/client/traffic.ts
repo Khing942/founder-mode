@@ -13,6 +13,7 @@ import type { Look } from '../engine/art/people'
 import type { RoadFeature, Segment } from '../engine/ground'
 import { hash01, hashStr } from '../engine/math'
 import { TILE } from '../engine/types'
+import { PACE } from './pace'
 import { baseFor, facingFor, footprint } from './vehicle'
 
 export interface Node {
@@ -112,13 +113,13 @@ export interface Car extends Actor {
 
 const DRIVEABLE = new Set(['street', 'arterial', 'boulevard', 'highway', 'bridge'])
 const CABLE_LINES = new Set(['Powell Street', 'California Street', 'Hyde Street', 'Mason Street', 'Jackson Street', 'Washington Street'])
-const ACCEL = 7 * TILE
-const BRAKE = 12 * TILE
-const HARD_BRAKE = 30 * TILE
+const ACCEL = 7 * TILE * PACE
+const BRAKE = 12 * TILE * PACE
+const HARD_BRAKE = 30 * TILE * PACE
 const FADE_PER_S = 2.5
 /** Tiles per second by street. */
-const CRUISE = { street: 8.5, arterial: 11, boulevard: 12, highway: 19, bridge: 18 } as Record<string, number>
-const TURN_SPEED = 4.5 * TILE
+const CRUISE = { street: 8.5 * PACE, arterial: 11 * PACE, boulevard: 12 * PACE, highway: 19 * PACE, bridge: 18 * PACE } as Record<string, number>
+const TURN_SPEED = 4.5 * TILE * PACE
 
 // Scratch for lookups along an edge (no allocation in the per-car loop).
 const P = { x: 0, y: 0, tx: 0, ty: 0, si: 0 }

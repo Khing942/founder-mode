@@ -18,6 +18,7 @@ import type { City } from '../worlds/sf/city'
 import { CARS, TRANSIT } from '../worlds/sf/items'
 import { objectKind } from '../worlds/sf/objects'
 import { net } from './net'
+import { PACE } from './pace'
 import { kerbParking } from './parking'
 import { type CarBody, type CarControls, fits, forwardSpeed, type Impact, type Loose, makeCar, pushLoose, shove, stepCar, stepLoose, unstick } from './physics'
 import type { Fx } from './fx'
@@ -599,7 +600,7 @@ export class Drive {
   microSpeed(): number {
     const r = this.ride
     if (r?.kind !== 'micro') return 0
-    return r.id === 'lime' ? TRANSIT.scooter.speed : r.id === 'lyft' ? TRANSIT.bike.speed : TRANSIT.ebike.speed
+    return (r.id === 'lime' ? TRANSIT.scooter.speed : r.id === 'lyft' ? TRANSIT.bike.speed : TRANSIT.ebike.speed) * PACE
   }
 
   /** Ends a Lime/bike ride (parking it where you are) or a passenger ride. */
@@ -703,7 +704,7 @@ export class Drive {
 
   private startCar(model: string, x: number, y: number, h: number, own: boolean, stolen: boolean, variant: number, health: number): void {
     const [len, wid] = footprint(model)
-    const top = (CARS[model]?.speed ?? 26) * TILE
+    const top = (CARS[model]?.speed ?? 26) * TILE * PACE
     this.car = makeCar(x, y, h, len, wid, top)
     this.car.health = health
     unstick(this.car, this.host.map)

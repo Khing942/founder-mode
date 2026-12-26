@@ -28,6 +28,7 @@ import { unitDirectory } from '../worlds/sf/units'
 import { decorClick, decorMove, drawDecor, rotateDecor } from './decor'
 import { Drive, type RideState } from './drive'
 import { Fx } from './fx'
+import { PACE } from './pace'
 import { StreetLife } from './streetlife'
 import { Transit } from './transit'
 import { net } from './net'
@@ -68,8 +69,8 @@ const BUILDING_WORK = new Set(['cafe', 'coworking', 'hacker_house', 'office', 's
 /** The fixed simulation step, seconds. */
 const STEP = 1 / 120
 /** Walking and sprinting, tiles a second. */
-const WALK = TRANSIT.walk.speed
-const SPRINT = TRANSIT.walk.run
+const WALK = TRANSIT.walk.speed * PACE
+const SPRINT = TRANSIT.walk.run * PACE
 
 /** What a stranger is doing, for the start of a conversation with them. */
 const ACTIVITY_LINE: Record<string, string> = {
@@ -440,7 +441,7 @@ export class Game {
     const look = this.profileOf(s).look
     const a = makeActor(s.key, '', look, s.x * TILE + TILE / 2, s.y * TILE + TILE / 2 + 4)
     a.dir = (s.dir ?? 0) as Dir
-    a.speed = s.activity === 'jog' ? 5.6 : 2.2 + hash01(hashStr(s.key)) * 1.2
+    a.speed = (s.activity === 'jog' ? 5.6 : 2.2 + hash01(hashStr(s.key)) * 1.2) * PACE
     if (s.activity === 'sit' || s.activity === 'chat') a.pose = s.activity === 'sit' || (!this.map.outdoor && s.still) ? 'sit' : 'walk'
     if (s.still && !this.map.outdoor && s.activity !== 'sit') a.pose = 'walk'
     const data: NpcData = { spawn: s, homeX: s.x, homeY: s.y, next: performance.now() + 1000 + hash01(hashStr(s.key), 1) * 5000 }
@@ -747,11 +748,11 @@ export class Game {
       me.moving = false
       return
     }
-    // Walking 7 tiles a second, sprinting 12 (one tile is 8 m); scooters and bikes faster.
+    // Walking and sprinting are scaled by PACE (one tile is 8 m); scooters and bikes are faster.
     const micro = this.drive.microSpeed()
     const sprinting = !micro && inp.run && me.pose !== 'swim' && (inp.dx !== 0 || inp.dy !== 0)
     let speed = micro || (sprinting ? SPRINT : WALK)
-    if (me.pose === 'swim') speed = 2.4
+    if (me.pose === 'swim') speed = 2.4 * PACE
     // Slower climbing a hill, faster coming down, along the way you're heading (or to the next step of a walk).
     const next = me.path?.[0]
     const [hx, hy] = inp.dx || inp.dy ? [inp.dx, inp.dy] : next ? [next[0] * TILE + TILE / 2 - me.x, next[1] * TILE + TILE / 2 + 4 - me.y] : [0, 0]
@@ -1373,7 +1374,7 @@ export class Game {
 
   private stepHail(dt: number): void {
     const d = this.hail!
-    let step = 26 * TILE * dt
+    let step = 26 * TILE * PACE * dt
     while (step > 0 && d.i < d.path.length) {
       const [tx, ty] = d.path[d.i]!
       const gx = tx * TILE + 16

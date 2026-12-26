@@ -10,6 +10,7 @@ import type { Look } from '../engine/art/people'
 import { Cell, type GameMap, TILE } from '../engine/types'
 import type { CrimeView, Pursuit } from '../shared/fta'
 import { net } from './net'
+import { PACE } from './pace'
 import { type CarBody, type CarControls, forwardSpeed, type Impact, makeCar, shove, stepCar, unstick } from './physics'
 import { toast } from './store'
 import type { RoadGraph } from './traffic'
@@ -101,7 +102,7 @@ export interface PoliceHost {
 const CAR_SIGHT = 15 * TILE
 const DRONE_SIGHT = 12 * TILE
 const LIGHT_R = 2.4 * TILE
-const DRONE_SPEED = 13 * TILE
+const DRONE_SPEED = 13 * TILE * PACE
 const BOX_S = 1.5
 const LIGHT_S = 3.5
 /** Nobody is caught in a chase's first seconds: time to react and run. */
@@ -194,7 +195,7 @@ export class Police {
         y = spot.y
       }
       const [len, wid] = footprint('police')
-      const body = makeCar(x, y, Math.atan2(me.y - y, me.x - x), len, wid, 26 * TILE)
+      const body = makeCar(x, y, Math.atan2(me.y - y, me.x - x), len, wid, 26 * TILE * PACE)
       unstick(body, this.host.map)
       const a = makeActor(u.id, 'DPD', this.look, x, y)
       a.ride = 'police'
