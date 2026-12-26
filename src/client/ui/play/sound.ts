@@ -1,12 +1,15 @@
 // Street-play sounds, made on the fly with WebAudio (no files): a lock pin clicking, a window
 // smashing, an alarm, a cash register, and Midnight Runners' beat (124 BPM house: kick, hats,
 // bass, a chord stab) that swells as you get near the pack. Everything respects the mute flag.
+import { wakeAmbient } from '../../ambient'
 import { getPlay } from './state'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
 
 function audio(): AudioContext | null {
+  // Every game tap also unlocks the background music and city sounds on phones.
+  wakeAmbient()
   if (getPlay().muted) return null
   if (!ctx) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext

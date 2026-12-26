@@ -5005,6 +5005,11 @@ button.item:hover,
   height: 220px;
   touch-action: none;
   z-index: 4;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .stick-zone .joystick {
   left: 0;
@@ -5017,17 +5022,25 @@ button.item:hover,
   background: #0b1a1740;
   border: 2px solid #ffffff55;
   box-shadow: 0 2px 10px #0006;
+  opacity: 0.72;
+  transition:
+    opacity 0.15s,
+    background 0.15s,
+    border-color 0.15s;
   pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .stick-zone.held .joystick {
+  opacity: 1;
   background: #0b1a1766;
   border-color: #ffffff99;
 }
 .stick-zone .joystick i {
-  left: 28px;
-  top: 28px;
+  left: 50%;
+  top: 50%;
   width: 44px;
   height: 44px;
+  margin: -22px 0 0 -22px;
   background: #ffffffb0;
   box-shadow: 0 2px 6px #0008;
 }
@@ -6530,4 +6543,252 @@ html.phone .map-story {
 html.phone .map-mission .mm-text b,
 html.phone .map-mission .mm-text span {
   max-width: 120px;
+}
+
+/* ------------------------------------------------ calmer phone controls and HUD */
+/* WebKit can paint a big tap highlight over any touched element. Keep all taps clean. */
+.game,
+.game * {
+  -webkit-tap-highlight-color: transparent;
+}
+.game .stick-zone,
+.game .touch-pad,
+.game .tbtn {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.phone .stick-zone {
+  left: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 84px);
+  width: 38vw;
+  height: 168px;
+}
+html.phone .stick-zone .joystick {
+  width: 92px;
+  height: 92px;
+  transform: translate(16px, 44px);
+  opacity: 0.58;
+  background: #0b1a172b;
+  border: 1.5px solid #ffffff44;
+  box-shadow: none;
+}
+html.phone .stick-zone.held .joystick {
+  opacity: 1;
+  background: #0b1a1755;
+  border-color: #ffffff90;
+}
+html.phone .stick-zone .joystick i {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  background: #ffffffe0;
+  box-shadow: none;
+}
+html.phone .touch-pad {
+  right: calc(env(safe-area-inset-right) + 8px);
+  bottom: calc(env(safe-area-inset-bottom) + 86px);
+  width: 140px;
+  height: 128px;
+}
+html.phone .tbtn,
+html.phone .touch-pad .action-btn {
+  background: #122522b8;
+  border-width: 1.5px;
+  border-color: #071411cc;
+  box-shadow: 0 2px 8px #0007;
+}
+html.phone .touch-pad .action-btn {
+  width: 70px;
+  height: 70px;
+  font-size: 15px;
+}
+html.phone .touch-pad .action-btn.ready {
+  animation: none;
+  box-shadow:
+    0 0 0 3px #ffd43b55,
+    0 2px 10px #0007;
+}
+html.phone .run-btn {
+  right: 76px;
+  bottom: 4px;
+  width: 48px;
+  height: 48px;
+  font-size: 12px;
+}
+html.phone .chat-btn {
+  right: 8px;
+  bottom: 78px;
+  width: 38px;
+  height: 38px;
+}
+html.phone .chat-btn svg {
+  width: 18px;
+  height: 18px;
+}
+html.phone .hold-btn {
+  right: 76px;
+  bottom: 58px;
+  width: 50px;
+  height: 50px;
+  font-size: 11px;
+}
+html.phone .hold-btn small {
+  font-size: 9px;
+}
+html.phone .objective {
+  top: calc(env(safe-area-inset-top) + 6px);
+}
+html.phone .hud-left {
+  top: calc(env(safe-area-inset-top) + 58px);
+  width: calc(100vw - 136px);
+}
+html.phone .minimap {
+  top: calc(env(safe-area-inset-top) + 58px);
+  right: 8px;
+}
+html.phone .minimap canvas {
+  width: 112px !important;
+  height: 84px !important;
+}
+html.phone .minimap .mini-hood {
+  padding: 1px 4px;
+  font-size: 12px;
+}
+html.phone .prompt-stack {
+  bottom: calc(env(safe-area-inset-bottom) + 238px);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  html.phone .objective {
+    top: calc(env(safe-area-inset-top) + 4px);
+    left: calc(env(safe-area-inset-left) + 8px);
+    right: auto;
+    width: min(46vw, 340px);
+    margin: 0;
+  }
+  html.phone .objective.slim {
+    min-height: 40px;
+    padding: 4px 8px;
+    gap: 4px 8px;
+  }
+  html.phone .objective.slim .obj-main {
+    min-height: 30px;
+  }
+  html.phone .objective.slim .obj-title {
+    font-size: 14px;
+  }
+  html.phone .objective.slim .obj-step {
+    font-size: 10px;
+  }
+  html.phone .hud-left {
+    display: none;
+  }
+  html.phone .minimap {
+    top: calc(env(safe-area-inset-top) + 4px);
+    right: calc(env(safe-area-inset-right) + 8px);
+  }
+  html.phone .minimap canvas {
+    width: 104px !important;
+    height: 78px !important;
+  }
+  html.phone .minimap .mini-hood {
+    bottom: 3px;
+    font-size: 11px;
+  }
+  html.phone .toasts {
+    top: calc(env(safe-area-inset-top) + 112px);
+    left: calc(env(safe-area-inset-left) + 8px);
+    right: auto;
+    width: 44vw;
+    align-items: flex-start;
+  }
+  html.phone .toast {
+    font-size: 12px;
+  }
+  html.phone .prompt-stack {
+    top: calc(env(safe-area-inset-top) + 52px);
+    bottom: auto;
+    left: calc(env(safe-area-inset-left) + 8px);
+    right: auto;
+    max-width: 42vw;
+    align-items: flex-start;
+  }
+  html.phone .prompt {
+    max-width: 42vw;
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+  html.phone .area-title {
+    display: none;
+  }
+  html.phone .chat:not(.open) {
+    display: none;
+  }
+  html.phone .stick-zone {
+    bottom: calc(env(safe-area-inset-bottom) + 62px);
+    height: 126px;
+    width: 34vw;
+  }
+  html.phone .stick-zone .joystick {
+    width: 84px;
+    height: 84px;
+    transform: translate(14px, 34px);
+  }
+  html.phone .stick-zone .joystick i {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+  }
+  html.phone .touch-pad {
+    right: calc(env(safe-area-inset-right) + 8px);
+    bottom: calc(env(safe-area-inset-bottom) + 64px);
+    width: 132px;
+    height: 118px;
+  }
+  html.phone .touch-pad .action-btn {
+    width: 62px;
+    height: 62px;
+    font-size: 13px;
+  }
+  html.phone .run-btn {
+    right: 68px;
+    bottom: 2px;
+    width: 44px;
+    height: 44px;
+    font-size: 11px;
+  }
+  html.phone .chat-btn {
+    right: 6px;
+    bottom: 64px;
+    width: 36px;
+    height: 36px;
+  }
+  html.phone .hold-btn {
+    right: 70px;
+    bottom: 48px;
+    width: 46px;
+    height: 46px;
+    font-size: 10px;
+  }
+  html.phone .hold-btn small {
+    display: none;
+  }
+  html.phone .hotbar-wrap {
+    bottom: calc(env(safe-area-inset-bottom) + 2px);
+    width: calc(100vw - 12px);
+  }
+  html.phone .slot {
+    height: 44px;
+  }
+  html.phone .slot img {
+    width: 30px;
+    height: 30px;
+  }
+  html.phone .inv-btn {
+    width: 54px;
+    font-size: 11px;
+  }
+  html.phone .story-here {
+    bottom: calc(env(safe-area-inset-bottom) + 58px);
+  }
 }

@@ -758,6 +758,8 @@ export class Game {
     if (me.pose !== 'swim') speed *= hillSpeed(this.map, me.x, me.y, hx, hy, !!micro)
     speed *= play.speedMul() // play: carrying furniture
     if (!micro && me.pose !== 'swim') speed *= perkSpeed() // the money game's shoes and trainer
+    // The touch stick is analog: a small push walks slower, a full push walks at normal speed.
+    if (inp.amount !== undefined) speed *= Math.max(0.55, Math.min(1, inp.amount))
     let vx = 0
     let vy = 0
     if (inp.dx || inp.dy) {

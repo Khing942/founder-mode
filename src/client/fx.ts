@@ -3,6 +3,7 @@
 // fixed pools, so a pile-up never allocates.
 
 import { TILE } from '../engine/types'
+import { wakeAmbient } from './ambient'
 
 interface Particle {
   x: number
@@ -254,6 +255,8 @@ let audio: AudioContext | null = null
 let noise: AudioBuffer | null = null
 
 function ensureAudio(): AudioContext | null {
+  // A tap that plays a crash or pickup sound also wakes the background music and city sounds on phones.
+  wakeAmbient()
   if (!audio) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AC) return null

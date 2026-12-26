@@ -5,6 +5,8 @@ export interface InputState {
   dx: number
   dy: number
   run: boolean
+  /** How far the walk stick is pushed (0..1). 1 for keys. */
+  amount?: number
 }
 
 export class Input {
@@ -40,11 +42,14 @@ export class Input {
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) dx += 1
     if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) dy -= 1
     if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) dy += 1
-    if (Math.abs(this.stick.x) > 0.25 || Math.abs(this.stick.y) > 0.25) {
+    let amount = 1
+    const stickLen = Math.hypot(this.stick.x, this.stick.y)
+    if (Math.abs(this.stick.x) > 0.16 || Math.abs(this.stick.y) > 0.16) {
       dx = this.stick.x
       dy = this.stick.y
+      amount = Math.min(1, stickLen)
     }
-    return { dx, dy, run: this.sprint || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || Math.hypot(this.stick.x, this.stick.y) > 0.9 }
+    return { dx, dy, run: this.sprint || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || stickLen > 0.9, amount }
   }
 
   /** Whether a key is held down right now. */

@@ -270,19 +270,37 @@ let current: AmbientProfile | null = null
 let started = false
 let gesturesBound = false
 
-function bindGestures(): void {
-  if (gesturesBound || typeof window === 'undefined') return
-  gesturesBound = true
-  const wake = () => {
-    if (!enabled) return
-    const a = ctx ?? ensureGraph()
-    if (!a) return
-    if (a.state === 'suspended') void a.resume()
-    if (current) applyProfile(current)
+function isTouchDevice(): boolean {
+  if (typeof window === 'undefined') return false
+  return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches
+}
+
+/** Plays one silent sample right inside a user tap/click. Mobile browsers (iOS Safari, in-app
+ *  browsers) use this to mark the audio context as unlocked. */
+function ping(a: AudioContext): void {
+  try {
+    const b = a.createBuffer(1, 1, a.sampleRate)
+    const s = a.createBufferSource()
+    s.buffer = b
+    s.connect(a.destination)
+    s.start(0)
+  } catch {
+    /* no audio */
   }
-  for (const ev of ['pointerdown', 'keydown', 'touchstart'] as const) window.addEventListener(ev, wake, { passive: true })
+}
+
+function bindGestures(): void {
+  if (gesturesBound || typeof document === 'undefined') return
+  gesturesBound = true
+  const wake = () => wakeAmbient()
+  // Capture on document so every tap, lift, click and key wakes the audio, even when a button
+  // stops the event from bubbling. Mobile browsers can differ on which event counts as a gesture,
+  // so listen to all of them.
+  for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'] as const) {
+    document.addEventListener(ev, wake, { capture: true, passive: true })
+  }
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) wake()
+    if (!document.hidden) wakeAmbient()
   })
 }
 
@@ -577,10 +595,13 @@ export function setAmbientOn(on: boolean): void {
     /* storage blocked */
   }
   if (on) {
-    const a = ensureGraph()
-    if (a) {
-      if (a.state === 'suspended') void a.resume()
-      if (current) applyProfile(current)
+    if (started) wakeAmbient()
+    else {
+      const a = ensureGraph()
+      if (a) {
+        if (a.state !== 'running') void a.resume()
+        if (current) applyProfile(current)
+      }
     }
   } else if (ctx && master) {
     master.gain.setTargetAtTime(0, ctx.currentTime, 0.15)
@@ -590,26 +611,58 @@ export function setAmbientOn(on: boolean): void {
   }
 }
 
+/** Creates or wakes the sound inside a real user gesture. Safe to call from any tap or click. */
+export function wakeAmbient(): void {
+  if (!enabled || !started) return
+  const a = ctx ?? ensureGraph()
+  if (!a) return
+  if (a.state !== 'running') {
+    try {
+      const p = a.resume()
+      if (p && typeof p.catch === 'function') p.catch(() => {})
+    } catch {
+      /* audio blocked */
+    }
+  }
+  if (current) applyProfile(current)
+  ping(a)
+}
+
+/** Tries to resume after a phone call, app switch or silent moment. Called by the game's watcher. */
+export function resumeAmbient(): void {
+  if (!enabled || !started || !ctx) return
+  if (ctx.state !== 'running') {
+    try {
+      const p = ctx.resume()
+      if (p && typeof p.catch === 'function') p.catch(() => {})
+    } catch {
+      /* audio blocked */
+    }
+  }
+  if (current) applyProfile(current)
+}
+
 /** Starts the ambient sound in the game (creates it on the first user gesture). */
 export function startAmbient(): void {
   started = true
   bindGestures()
   if (!enabled) return
-  const a = ensureGraph()
-  if (a) {
-    if (!timer) timer = setInterval(tick, TICK * 1000)
-    if (!musicTimer) musicTimer = setInterval(scheduleMusic, 25)
-    if (a.state === 'suspended') void a.resume()
-    if (current) applyProfile(current)
-    // A silent blip inside the first gesture unlocks audio on phones too.
-    try {
-      const b = a.createBuffer(1, 1, a.sampleRate)
-      const s = a.createBufferSource()
-      s.buffer = b
-      s.connect(a.destination)
-      s.start(0)
-    } catch {
-      /* no audio */
+  // Phones and tablets must create the audio context inside a real tap. On desktop we can create
+  // it now; the first key or click still unlocks it.
+  if (!isTouchDevice()) {
+    const a = ensureGraph()
+    if (a) {
+      if (!timer) timer = setInterval(tick, TICK * 1000)
+      if (!musicTimer) musicTimer = setInterval(scheduleMusic, 25)
+      if (a.state !== 'running') {
+        try {
+          const p = a.resume()
+          if (p && typeof p.catch === 'function') p.catch(() => {})
+        } catch {
+          /* audio blocked */
+        }
+      }
+      if (current) applyProfile(current)
     }
   }
 }

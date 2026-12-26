@@ -193,14 +193,34 @@
   width: auto;
   max-height: 58vh;
 }
-/* Under the minimap, clear of the thumb stick and the action buttons. */
+/* Under the minimap, clear of the thumb stick and the action buttons. One compact line on phones. */
 .game.phone .ty-mini {
-  top: 162px;
-  right: 6px;
-  padding: 6px 10px;
+  top: calc(env(safe-area-inset-top) + 152px);
+  right: 8px;
+  padding: 4px 8px;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  border-radius: 8px;
 }
 .game.phone .ty-mini .ty-cash {
-  font-size: 24px;
+  font-size: 20px;
+}
+.game.phone .ty-mini .ty-rate {
+  font-size: 12px;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .game.phone .ty-mini {
+    top: calc(env(safe-area-inset-top) + 86px);
+    right: 8px;
+    padding: 3px 7px;
+  }
+  .game.phone .ty-mini .ty-cash {
+    font-size: 17px;
+  }
+  .game.phone .ty-mini .ty-rate {
+    font-size: 11px;
+  }
 }
 .game.phone .ty .ty-cash {
   font-size: 30px;

@@ -116,25 +116,33 @@ function Touch() {
   const [run, setRun] = useState(false)
   useEffect(() => {
     const el = zone.current!
-    const R = 52
+    let R = 46
     let id: number | null = null
     let cx = 0
     let cy = 0
     const place = (x: number, y: number) => {
       if (base.current) base.current.style.transform = `translate(${x - R}px, ${y - R}px)`
     }
+    // Analog stick: a small push walks slowly, a full push walks normally and auto-runs near the edge.
     const move = (e: PointerEvent) => {
       const dx = (e.clientX - cx) / R
       const dy = (e.clientY - cy) / R
-      const len = Math.max(1, Math.hypot(dx, dy))
-      if (game) game.input.stick = { x: dx / len, y: dy / len }
-      if (knob.current) knob.current.style.transform = `translate(${(dx / len) * R * 0.6}px, ${(dy / len) * R * 0.6}px)`
+      const dist = Math.hypot(dx, dy)
+      const dead = 0.16
+      const mag = Math.max(0, Math.min(1, (dist - dead) / (0.82 - dead)))
+      const ux = dist > 0.0001 ? dx / dist : 0
+      const uy = dist > 0.0001 ? dy / dist : 0
+      if (game) game.input.stick = { x: ux * mag, y: uy * mag }
+      if (knob.current) knob.current.style.transform = `translate(${ux * mag * R * 0.58}px, ${uy * mag * R * 0.58}px)`
     }
     const down = (e: PointerEvent) => {
       if (id !== null) return
+      e.preventDefault()
       id = e.pointerId
       el.setPointerCapture(e.pointerId)
       const r = el.getBoundingClientRect()
+      const size = base.current?.getBoundingClientRect().width ?? 92
+      R = size / 2
       cx = e.clientX
       cy = e.clientY
       place(cx - r.left, cy - r.top)
