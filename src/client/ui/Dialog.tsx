@@ -25,10 +25,23 @@ export function Dialog() {
   const [equity, setEquity] = useState('0.5')
   const [busy, setBusy] = useState(false)
   const logRef = useRef<HTMLDivElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const sayRef = useRef<HTMLDivElement>(null)
   const portrait = useMemo(() => (d ? pixToDataUrl(paintPortrait(d.npc.look), 4) : ''), [d?.key])
   useEffect(() => {
     logRef.current?.scrollTo(0, 1e6)
   }, [d?.turns.length])
+  useEffect(() => {
+    const b = bodyRef.current
+    if (!b) return
+    const last = d?.turns[d.turns.length - 1]
+    if (last?.who === 'npc' && sayRef.current) {
+      const top = sayRef.current.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - 8
+      b.scrollTop = Math.max(0, top)
+    } else {
+      b.scrollTop = b.scrollHeight
+    }
+  }, [d?.turns.length, d?.key])
   useEffect(() => {
     setHiring(false)
     setText('')
@@ -80,19 +93,20 @@ export function Dialog() {
             ×
           </button>
         </div>
-        <SellCard npc={d.key} investor={!!n.investor} />
-        {history.length > 0 && (
-          <div className="dialog-log scroll" ref={logRef}>
-            {history.map((t, i) => (
-              <div key={i} className={`turn ${t.who}`}>
-                {t.who === 'player' ? `You: ${t.text}` : t.text}
-              </div>
-            ))}
+        <div className="dialog-body scroll" ref={bodyRef}>
+          <SellCard npc={d.key} investor={!!n.investor} />
+          {history.length > 0 && (
+            <div className="dialog-log scroll" ref={logRef}>
+              {history.map((t, i) => (
+                <div key={i} className={`turn ${t.who}`}>
+                  {t.who === 'player' ? `You: ${t.text}` : t.text}
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="dialog-say" ref={sayRef}>
+            {d.busy && !lastNpc ? <span className="typing">{first} is thinking</span> : <q>{lastNpc?.text}</q>}
           </div>
-        )}
-        <div className="dialog-say">
-          {d.busy && !lastNpc ? <span className="typing">{first} is thinking</span> : <q>{lastNpc?.text}</q>}
-        </div>
         {after.map((t, i) => (
           <div key={i} className={`turn ${t.who}`}>
             {t.who === 'player' ? `You: ${t.text}` : t.text}
@@ -234,6 +248,7 @@ export function Dialog() {
             <span className="muted">They’ll want about {money(ask)}.</span>
           </div>
         )}
+        </div>
       </div>
     </div>
   )

@@ -1303,6 +1303,10 @@ select.field {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .modal.wide {
   width: min(820px, 96vw);
@@ -2224,12 +2228,27 @@ button.item:hover,
   flex-direction: column;
   gap: 10px;
   max-height: 72vh;
+  overflow: hidden;
   background: #24213cf5;
 }
 .dialog-head {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: none;
+}
+/* The conversation scrolls under the pinned name and close button, so every answer stays reachable. */
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding-right: 2px;
 }
 .portrait {
   width: 80px;
@@ -4976,6 +4995,21 @@ button.item:hover,
   margin: 8px 0;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.06);
+}
+/* Decision and story choices: full-width buttons whose labels wrap instead of running off a phone. */
+.scene-choices {
+  width: 100%;
+  align-items: stretch;
+}
+.scene-choices .btn {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 10px 14px;
+  text-align: left;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .scene-verdict.good b {
   color: #8be08b;

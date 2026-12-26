@@ -75,7 +75,7 @@ export function ScenePanel() {
           footer={
             <>
               {L.choices && (
-                <div className="col tight">
+                <div className="col tight scene-choices">
                   {L.choices.map((label, i) => (
                     <button key={label} className="btn" disabled={busy} onClick={() => void run('scene_choose', { i })}>
                       {label}

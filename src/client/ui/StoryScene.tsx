@@ -63,7 +63,7 @@ export function StoryPanel() {
           footer={
             <>
               {L.choices && (
-                <div className="col tight">
+                <div className="col tight scene-choices">
                   {L.choices.map((c, i) => (
                     <button key={c.id} className="btn" disabled={busy} onClick={() => void pick(i)}>
                       {c.label}
