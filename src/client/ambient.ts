@@ -210,31 +210,32 @@ const MELODY: Record<Section, (number | null)[][]> = {
   ],
 }
 
+// Calmer arrangement: half the bass notes, fewer kicks, soft hats on the beat and one chord per bar.
 const BASS_STEPS: Record<Section, { step: number; note: number }[]> = {
-  A: [{ step: 0, note: 0 }, { step: 2, note: 0 }, { step: 4, note: 7 }, { step: 6, note: 0 }, { step: 8, note: 0 }, { step: 10, note: 12 }, { step: 12, note: 7 }, { step: 14, note: 0 }],
-  B: [{ step: 0, note: 0 }, { step: 3, note: 0 }, { step: 4, note: 7 }, { step: 6, note: 0 }, { step: 8, note: 0 }, { step: 10, note: 7 }, { step: 11, note: 12 }, { step: 14, note: 7 }],
-  C: [{ step: 0, note: 0 }, { step: 2, note: 0 }, { step: 4, note: 7 }, { step: 6, note: 0 }, { step: 8, note: 0 }, { step: 10, note: 7 }, { step: 12, note: 12 }, { step: 14, note: 7 }],
+  A: [{ step: 0, note: 0 }, { step: 6, note: 0 }, { step: 8, note: 7 }, { step: 14, note: 12 }],
+  B: [{ step: 0, note: 0 }, { step: 4, note: 7 }, { step: 8, note: 0 }, { step: 14, note: 7 }],
+  C: [{ step: 0, note: 0 }, { step: 8, note: 7 }],
 }
 
 const KICK_STEPS: Record<Section, number[]> = {
-  A: [0, 4, 8, 12],
-  B: [0, 4, 7, 8, 12, 14],
-  C: [0, 4, 8, 12],
+  A: [0, 8],
+  B: [0, 8],
+  C: [0, 8],
 }
 
 const SNARE_STEPS = [4, 12]
 const STAB_STEPS: Record<Section, number[]> = {
-  A: [0, 8],
-  B: [0, 6, 10],
-  C: [0, 8],
+  A: [0],
+  B: [0],
+  C: [0],
 }
 
 const midiHz = (m: number) => 440 * Math.pow(2, (m - 69) / 12)
 
 function tempoFor(p: AmbientProfile): number {
-  if (/deepellum|bar|venue|club|arena|stadium/.test(p.id)) return 116
-  if (/park|whiterock|lakehighlands|residential|prestonhollow|highlandpark|home|hospital/.test(p.id)) return 102
-  return 108
+  if (/deepellum|bar|venue|club|arena|stadium/.test(p.id)) return 100
+  if (/park|whiterock|lakehighlands|residential|prestonhollow|highlandpark|home|hospital/.test(p.id)) return 92
+  return 96
 }
 
 // ---------------------------------------------------------------- the audio graph
@@ -362,7 +363,7 @@ function ensureGraph(): AudioContext | null {
     // Music bus: a gentle lowpass keeps the square lead warm, then the music volume fader.
     musicFilter = ctx.createBiquadFilter()
     musicFilter.type = 'lowpass'
-    musicFilter.frequency.value = 2600
+    musicFilter.frequency.value = 2200
     musicFilter.Q.value = 0.4
     musicGain = ctx.createGain()
     musicGain.gain.value = 0
@@ -384,8 +385,8 @@ function applyProfile(p: AmbientProfile): void {
   if (!ctx || !master || !musicGain || !trafficGain || !crowdGain || !humGain || !humOsc || !trafficFilter || !crowdFilter || !musicFilter) return
   const t = ctx.currentTime
   master.gain.setTargetAtTime(enabled ? 1 : 0, t, 0.2)
-  musicGain.gain.setTargetAtTime(p.music * 0.4, t, 0.8)
-  musicFilter.frequency.setTargetAtTime(p.music < 0.35 ? 1800 : 3000, t, 0.8)
+  musicGain.gain.setTargetAtTime(p.music * 0.26, t, 0.8)
+  musicFilter.frequency.setTargetAtTime(p.music < 0.35 ? 1500 : 2300, t, 0.8)
   trafficGain.gain.setTargetAtTime(p.traffic * 0.34, t, 0.8)
   trafficFilter.frequency.setTargetAtTime(180 + p.traffic * 290, t, 0.8)
   crowdGain.gain.setTargetAtTime(p.crowd * 0.17, t, 0.7)
@@ -441,14 +442,14 @@ function kick(when: number): void {
   o.frequency.setValueAtTime(150, when)
   o.frequency.exponentialRampToValueAtTime(46, when + 0.15)
   const g = ctx.createGain()
-  g.gain.setValueAtTime(0.36, when)
+  g.gain.setValueAtTime(0.3, when)
   g.gain.exponentialRampToValueAtTime(0.0001, when + 0.2)
   o.connect(g).connect(musicGain)
   o.start(when)
   o.stop(when + 0.22)
 }
 
-function snare(when: number, vol = 0.2): void {
+function snare(when: number, vol = 0.15): void {
   if (!ctx || !musicGain) return
   noiseHit(when, 0.11, vol, 1900, 'bandpass', 0.7, musicGain)
   voice(54, when, 0.08, 'triangle', vol * 0.35, musicGain, 47)
@@ -456,7 +457,7 @@ function snare(when: number, vol = 0.2): void {
 
 function hat(when: number, open = false): void {
   if (!ctx || !musicGain) return
-  noiseHit(when, open ? 0.13 : 0.035, open ? 0.055 : 0.045, 7500, 'highpass', 0.7, musicGain)
+  noiseHit(when, open ? 0.13 : 0.035, open ? 0.035 : 0.028, 7500, 'highpass', 0.7, musicGain)
 }
 
 function scheduleStep(step: number, when: number, dur: number): void {
@@ -469,33 +470,28 @@ function scheduleStep(step: number, when: number, dur: number): void {
   const section = SONG[bar]!
   const energy = Math.max(0.35, Math.min(1, p.music * 1.5))
   const leadType: OscillatorType = /cafe|park|home|whiterock|lakehighlands|prestonhollow|highlandpark|hospital/.test(p.id) ? 'triangle' : 'square'
-  const leadVol = (section === 'C' ? 0.095 : 0.13) * (0.75 + energy * 0.35)
+  const leadVol = (section === 'C' ? 0.07 : 0.1) * (0.75 + energy * 0.35)
 
-  // Drums.
+  // Drums: a kick on each half bar, a soft hat on each beat and a light snare on 2 and 4.
   if (KICK_STEPS[section].includes(s)) kick(when)
-  if (s === 0 || s === 8) hat(when, false)
-  if (s % 2 === 0) hat(when, s === 14 && bar % 4 === 3)
-  if (SNARE_STEPS.includes(s) && section !== 'C') snare(when, 0.18 * (0.7 + energy * 0.4))
-  // A short fill at the end of every eight bars.
-  if (bar % 8 === 7 && (s === 13 || s === 15)) snare(when, 0.14)
+  if (s % 4 === 0) hat(when, false)
+  if (SNARE_STEPS.includes(s) && section !== 'C') snare(when, 0.12 * (0.7 + energy * 0.4))
 
   // Bass line.
   const b = BASS_STEPS[section].find((x) => x.step === s)
-  if (b) voice(chord.root + b.note, when, dur * 1.55, 'triangle', 0.22 * (0.8 + energy * 0.3), musicFilter)
+  if (b) voice(chord.root + b.note, when, dur * 1.55, 'triangle', 0.17 * (0.8 + energy * 0.3), musicFilter)
 
-  // Chord stabs give the tune its lift.
+  // One soft chord per bar gives the tune its lift.
   if (STAB_STEPS[section].includes(s)) {
-    for (const n of chord.stab) voice(n, when, dur * 1.8, 'triangle', 0.052, musicFilter)
+    for (const n of chord.stab) voice(n, when, dur * 1.8, 'triangle', 0.04, musicFilter)
   }
 
-  // Lead melody: pick from this chord's note pool.
-  const pick = MELODY[section][chordIndex]![s]
+  // Lead melody: pick from this chord's note pool. The C bridge plays half as many notes.
+  const pick = section === 'C' && s % 2 === 1 ? null : MELODY[section][chordIndex]![s]
   if (pick !== null && pick !== undefined) {
     const note = chord.pool[pick]!
     const len = dur * (section === 'C' ? 1.15 : 1.7)
     voice(note, when, len, leadType, leadVol, musicFilter)
-    // Soft echo on the held notes.
-    if (s % 4 === 0) voice(note, when + dur * 1.5, len * 0.9, 'triangle', leadVol * 0.35, musicFilter)
   }
 }
 

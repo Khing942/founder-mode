@@ -183,6 +183,8 @@ export interface UiState {
   scene: LiveView | null
   /** The story meeting on screen (server/storylines.ts). */
   story: StoryLive | null
+  /** The story meeting the player is heading to (a StoryMissionView id), or null. */
+  guide: string | null
   /** An in-game confirm: a question, its cost lines, and what answering does. */
   ask: Ask | null
 }
@@ -253,6 +255,7 @@ let state: UiState = {
   depth: null,
   scene: null,
   story: null,
+  guide: null,
   ask: null,
 }
 

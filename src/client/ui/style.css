@@ -6457,6 +6457,67 @@ html.phone .save-actions .btn {
   align-items: center;
   pointer-events: none;
 }
+/* A tracked story meeting: where the person is and what to do next. */
+.story-guide {
+  position: fixed;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 34;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: min(520px, calc(100vw - 24px));
+  padding: 7px 30px 7px 14px;
+  border-radius: 8px;
+  border: 2px solid #201710;
+  border-left: 5px solid #ffd166;
+  background: #122522f0;
+  box-shadow: 0 3px 12px #0008;
+  text-align: center;
+  pointer-events: auto;
+}
+.story-guide.side {
+  border-left-color: #ff8fb3;
+}
+.story-guide .sg-kind {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffd166;
+}
+.story-guide.side .sg-kind {
+  color: #ff8fb3;
+}
+.story-guide b {
+  font-size: 15px;
+  color: #fff;
+}
+.story-guide .sg-todo {
+  font-size: 13px;
+  color: var(--muted);
+}
+.story-guide .btn {
+  margin-top: 4px;
+}
+.story-guide .sg-x {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+html.phone .story-guide {
+  top: auto;
+  bottom: 196px;
+}
 .story-meet {
   pointer-events: auto;
   display: flex;

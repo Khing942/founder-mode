@@ -19,11 +19,11 @@ import { overview } from '../../worlds/sf/overview'
 import { chapterForStep, STORY } from '../../worlds/sf/story'
 import { money } from '../game'
 import { net } from '../net'
-import { announce, getUi, introOn, pushMoment, setUi, touchCopy, useUi } from '../store'
+import { announce, getUi, introOn, NONE, pushMoment, setUi, touchCopy, useUi } from '../store'
 import { appIdOf, goTarget, hereTile, nearestBy, offMap, openApp, quoteTo, skipConfirmed, targetBuilding, waymo, whereSpot } from './act'
 import { game } from './GameView'
 import { openScene, refreshDepth } from './Scene'
-import { StoryHere } from './StoryScene'
+import { openStory, StoryHere } from './StoryScene'
 import { standingAt } from './apps/depth'
 import { pressAction } from './keys'
 import { icon } from './icons'
@@ -63,6 +63,7 @@ export function Hud() {
   return (
     <>
       <Objective hud={hud} />
+      <StoryGuide />
       <div className={`hud-left${mobile && fold ? ' folded' : ''}`}>
         {mobile && fold ? (
           <CompanyChip hud={hud} alerts={alerts.length + hud.challenges.length} onOpen={() => setFold(false)} />
@@ -95,6 +96,58 @@ export function Hud() {
 
 /** The money game's guided start: goals before this one keep the HUD to the essentials (server/tycoon.ts GUIDED_GOALS). */
 const GUIDED_GOALS = 10
+
+/** The story meeting you are heading to: where it is, how far, and the next step. */
+function StoryGuide() {
+  const missions = useUi((s) => s.hud?.missions ?? NONE)
+  const guide = useUi((s) => s.guide)
+  const m = guide ? missions.find((x) => x.id === guide && x.available) : undefined
+  const b = m ? buildingById(m.place.building) : undefined
+  const [where, setWhere] = useState<{ kind: 'out' | 'door' | 'inside' | 'other'; m: number }>({ kind: 'out', m: 0 })
+  useEffect(() => {
+    const put = (kind: 'out' | 'door' | 'inside' | 'other', n: number) => setWhere((w) => (w.kind === kind && w.m === n ? w : { kind, m: n }))
+    const read = () => {
+      const g = game
+      if (!b) return
+      const mapId = g?.map?.id ?? ''
+      if (mapId.startsWith(`b:${b.id}:`)) return put('inside', 0)
+      const at = g?.map?.outdoor ? hereTile() : null
+      if (at && b.door) {
+        const d = Math.hypot(at.x - b.door.x, at.y - b.door.y)
+        return put(d <= 3 ? 'door' : 'out', Math.round(d * 8))
+      }
+      return put('other', 0)
+    }
+    read()
+    const t = setInterval(read, 400)
+    return () => clearInterval(t)
+  }, [b?.id, guide])
+  if (!m || !b) return null
+  const first = m.personName.split(' ')[0]
+  const [head, todo] =
+    where.kind === 'inside'
+      ? [`${first} is here`, `${m.place.label}. Tap Meet ${first} below.`]
+      : where.kind === 'door'
+        ? [`${first} is inside ${b.name}`, touchCopy('Press F at the door to go in.')]
+        : where.kind === 'other'
+          ? [`Find ${m.personName} at ${b.name}`, 'Take the exit. Then follow the gold arrow.']
+          : [`Go to ${m.personName} · ${where.m} m`, `Follow the gold arrow to ${m.place.label}.`]
+  return (
+    <div className={`story-guide ${m.kind}`}>
+      <span className="sg-kind">{m.kind === 'character' ? 'Story meeting' : 'Side story'}</span>
+      <b>{head}</b>
+      <span className="sg-todo">{todo}</span>
+      {where.kind === 'inside' && (
+        <button className="btn small" onClick={() => void openStory(m.id)}>
+          Meet {first}
+        </button>
+      )}
+      <button className="sg-x" onClick={() => setUi({ guide: null })} aria-label="Stop tracking">
+        ×
+      </button>
+    </div>
+  )
+}
 
 /** A calm title as you walk into a new park, landmark or neighbourhood. */
 function AreaTitle() {

@@ -143,7 +143,10 @@ export async function waymo(args: { to: 'home' | 'office' | 'building' | 'place'
     return false
   }
   const d = (r.data ?? {}) as { fare?: number; minutes?: number; label?: string; ride?: string }
-  setUi({ phone: null, panel: null, fade: `${d.ride ?? 'Waymo'} to ${d.label ?? args.label ?? 'there'} · ${d.minutes ?? 5} min · ${money(d.fare ?? 0)}` })
+  // Heading to a story place: remember the meeting, so the arrow and the guide card show where to go next.
+  const dest = args.to === 'building' ? args.id : args.to === 'home' ? getUi().me?.home?.split(':')[1] : args.to === 'office' ? getUi().company?.office?.split(':')[1] : undefined
+  const meet = dest ? (getUi().hud?.missions ?? []).find((m) => m.available && m.place.building === dest) : undefined
+  setUi({ phone: null, panel: null, ...(meet ? { guide: meet.id } : {}), fade: `${d.ride ?? 'Waymo'} to ${d.label ?? args.label ?? 'there'} · ${d.minutes ?? 5} min · ${money(d.fare ?? 0)}` })
   setTimeout(() => setUi({ fade: null }), 1300)
   return true
 }
@@ -200,7 +203,7 @@ export function leaveGame(): void {
   rememberChar(null)
   net.forget()
   net.send({ t: 'leave' })
-  setUi({ screen: 'title', phone: null, me: null, company: null, hud: null, dialog: null, panel: null, moments: [], tutorial: null })
+  setUi({ screen: 'title', phone: null, me: null, company: null, hud: null, dialog: null, panel: null, moments: [], tutorial: null, guide: null })
 }
 
 /** Closes whatever is on top. True if something closed. */

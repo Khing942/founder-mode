@@ -108,7 +108,7 @@ export class Game {
   private sitting: Placed | null = null
   private workTimer: ReturnType<typeof setInterval> | null = null
   private swimSince = 0
-  target: { x: number; y: number; label: string } | null = null
+  target: { x: number; y: number; label: string; story?: boolean } | null = null
   private stepTick = 0
   private crowdTick = 0
   private ambientTick = 0
@@ -1662,11 +1662,15 @@ export class Game {
     net.send({ t: 'pos', map: this.map.id, x: me.x, y: me.y, dir: me.dir, pose: me.pose, ride, moving: me.moving })
   }
 
-  /** Where the arrow points: the story's next place, or the way out. */
-  private computeTarget(): { x: number; y: number; label: string } | null {
+  /** Where the arrow points: the story meeting you are heading to, else the story's next place, or the way out. */
+  private computeTarget(): { x: number; y: number; label: string; story?: boolean } | null {
+    const ui = getUi()
+    const guide = ui.guide ? ui.hud?.missions.find((m) => m.id === ui.guide && m.available) : undefined
+    const gb = guide ? buildingById(guide.place.building) : undefined
     const { step } = currentStep(this.player, this.company)
-    const tgt: Target | null | undefined = step.target?.(this.player, this.company)
+    const tgt: Target | null | undefined = gb && guide ? { building: gb.id, label: `${guide.personName} · ${gb.name}` } : step.target?.(this.player, this.company)
     if (!tgt) return null
+    const story = !!gb
     const city = this.regionHere() ?? buildCity()
     if (tgt.map === 'sfo' && this.map.id === 'sfo') {
       const d = this.map.doors.find((x) => x.to === 'station:sfo_bart')
@@ -1699,11 +1703,14 @@ export class Game {
       if (!sb?.door) return null
       b = sb
     }
-    if (this.map.outdoor && b.door) return { x: b.door.x * TILE + 16, y: b.door.y * TILE + 16, label: b.name }
+    if (this.map.outdoor && b.door) {
+      const label = story && b.id === (gb?.id ?? '') ? (tgt.label ?? b.name) : b.name
+      return { x: b.door.x * TILE + 16, y: b.door.y * TILE + 16, label, story }
+    }
     // Inside somewhere else: point at the exit.
     if (this.buildingHere()?.id === b.id) return null
     const exit = this.map.doors.find((d) => d.kind === 'exit') ?? this.map.objects.find((o) => o.data?.elevator)
-    return exit ? { x: exit.x * TILE + 16, y: exit.y * TILE + 16, label: 'Exit' } : null
+    return exit ? { x: exit.x * TILE + 16, y: exit.y * TILE + 16, label: 'Exit', story } : null
   }
 
   /** The player's position in the city, even indoors. */
@@ -2028,10 +2035,11 @@ export class Game {
     const y = sy * dpr
     const pad = 40 * dpr
     const onScreen = x > pad && y > pad && x < c.width - pad && y < c.height - pad
+    const col = tg.story ? '#ffd166' : '#ff9a4d'
     ctx.save()
     if (onScreen) {
       const bob = Math.sin(now / 200) * 5 * dpr
-      ctx.fillStyle = '#ff9a4d'
+      ctx.fillStyle = col
       ctx.strokeStyle = '#1c1626'
       ctx.lineWidth = 2 * dpr
       ctx.beginPath()
@@ -2041,6 +2049,16 @@ export class Game {
       ctx.closePath()
       ctx.fill()
       ctx.stroke()
+      if (tg.story) {
+        const label = tg.label.length > 26 ? `${tg.label.slice(0, 25)}…` : tg.label
+        ctx.font = `700 ${Math.round(11 * dpr)}px "Pixelify Sans", monospace`
+        ctx.textAlign = 'center'
+        ctx.fillStyle = '#fff'
+        ctx.strokeStyle = '#1c1626'
+        ctx.lineWidth = 3 * dpr
+        ctx.strokeText(label, x, y - 58 * dpr + bob)
+        ctx.fillText(label, x, y - 58 * dpr + bob)
+      }
     } else {
       const cx = c.width / 2
       const cy = c.height / 2
@@ -2050,7 +2068,7 @@ export class Game {
       const ey = cy + Math.sin(ang) * r
       ctx.translate(ex, ey)
       ctx.rotate(ang)
-      ctx.fillStyle = '#ff9a4d'
+      ctx.fillStyle = col
       ctx.strokeStyle = '#1c1626'
       ctx.lineWidth = 2 * dpr
       ctx.beginPath()
